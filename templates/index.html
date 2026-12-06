@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Watch a message turn into a secret</h1>
+    <p>Type a word, turn the dial and see the wheel encrypt it. Then open a cipher below to follow every step.</p>
+    <label>Your word <input id="word" value="SECRET" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <label><span>Shift: <b id="shift-value">3</b></span> <input id="shift" type="range" min="0" max="25" value="3"></label>
+    <div id="demo-tape" class="strip" aria-live="polite"></div>
+  </div>
+  <div id="demo"></div>
+</section>
+<ul class="list">
+  {% for slug, info, output in cards %}
+  <li>
+    <a href="{{ url_for('visualizer', slug=slug) }}">
+      <div>
+        <h2>{{ info.name }}</h2>
+        <p>{{ info.about }}</p>
+        <small>{{ info.family }} cipher</small>
+      </div>
+      <div class="example">
+        <code class="plain">{{ info.sample }}</code>
+        <code class="cipher">{{ output }}</code>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/renderers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

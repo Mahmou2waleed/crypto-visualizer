@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ info.name }} | Cipher Lab{% endblock %}
+{% block content %}
+<nav class="tabs" aria-label="Ciphers">
+  {% for s, a in algorithms.items() %}
+  <a href="{{ url_for('visualizer', slug=s) }}" {% if s == slug %}aria-current="page"{% endif %}>{{ a.name }}</a>
+  {% endfor %}
+</nav>
+
+<section class="head">
+  <div>
+    <h1>{{ info.name }}</h1>
+    <p>{{ info.about }}</p>
+  </div>
+  <p class="formula">{{ info.formula }}</p>
+</section>
+
+<details class="theory">
+  <summary>How {{ info.name }} works</summary>
+  <ol class="how">
+    {% for line in how %}<li>{{ line }}</li>{% endfor %}
+  </ol>
+</details>
+
+<form id="form" data-slug="{{ slug }}">
+  <label class="wide">Message
+    <input name="text" value="{{ info.sample }}" autocomplete="off" spellcheck="false">
+  </label>
+  {% for f in info.fields %}
+  <label>{{ f.label }}
+    <input name="{{ f.name }}" value="{{ f.default }}" autocomplete="off" spellcheck="false">
+  </label>
+  {% endfor %}
+  <fieldset>
+    <legend>Direction</legend>
+    <label><input type="radio" name="mode" value="encrypt" checked> Encrypt</label>
+    <label><input type="radio" name="mode" value="decrypt"> Decrypt</label>
+  </fieldset>
+  <div class="actions">
+    {% if slug == "vernam" %}<button type="button" id="random" class="quiet">Random key</button>{% endif %}
+    <button type="submit">Show steps</button>
+  </div>
+</form>
+<p id="error" role="alert" hidden></p>
+
+<section id="lab" hidden>
+  <div class="run">
+  <div class="stage">
+    <div class="message">
+      <p>Your message</p>
+      <div id="source"></div>
+    </div>
+    <div id="visual"></div>
+    <div class="tapes">
+      <p>Paper tape: result so far</p>
+      <div id="tape"></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="prev" class="quiet">Previous</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="next" class="quiet">Next</button>
+      <select id="speed" aria-label="Speed">
+        <option value="2000">Slow</option><option value="1200" selected>Normal</option><option value="600">Fast</option>
+      </select>
+      <span id="counter"></span>
+      <button type="button" id="present" class="quiet" title="Full screen. Arrow keys move, space plays, Esc exits">Present</button>
+    </div>
+    <progress id="progress" value="0" max="1"></progress>
+  </div>
+  <ol id="steps"></ol>
+  </div>
+  <div class="final">
+    <h2>Final result</h2>
+    <output id="result"></output>
+    <button type="button" id="reverse" class="quiet"></button>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/renderers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scroll.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
